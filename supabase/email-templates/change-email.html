@@ -1,0 +1,18 @@
+<!-- Supabase: Authentication -> Emails -> Templates -> "Change email address". Subject: Confirm your new Profit Pal email -->
+<div style="margin:0;padding:32px 16px;background:#FBF8F1;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#0F2A20">
+  <div style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #E3EFE7;border-radius:20px;padding:32px">
+    <p style="margin:0 0 4px;font-size:20px;font-weight:700;color:#1F5C45">Profit Pal</p>
+    <p style="margin:0 0 24px;font-size:10px;letter-spacing:3px;color:#7A8F86">TRACK &middot; ANALYZE &middot; GROW</p>
+    <h1 style="margin:0 0 12px;font-size:22px">Confirm your email change</h1>
+    <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#4B6B5E">
+      Confirm that you want to change your Profit Pal email from {{ .Email }} to {{ .NewEmail }}.
+    </p>
+    <a href="{{ .ConfirmationURL }}"
+       style="display:inline-block;background:#1F5C45;color:#FBF8F1;text-decoration:none;font-weight:600;font-size:14px;padding:12px 24px;border-radius:10px">
+      Confirm change
+    </a>
+    <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#7A8F86">
+      If you didn't ask for this, sign in and change your password right away.
+    </p>
+  </div>
+</div>

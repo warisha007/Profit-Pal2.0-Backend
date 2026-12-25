@@ -1,0 +1,57 @@
+# Render Blueprint for the ProfitPal API. Secrets are marked `sync: false`:
+# Render asks for them on first deploy and never reads them from this file.
+services:
+  - type: web
+    name: profitpal-api
+    runtime: python
+    # Pick the Render region closest to your Supabase project's region.
+    buildCommand: pip install --require-hashes -r requirements.txt
+    # Runs before each deploy goes live (paid instance types). On the free plan, run
+    # `alembic upgrade head` manually instead (see DEVELOPMENT.md).
+    preDeployCommand: alembic upgrade head
+    startCommand: >-
+      uvicorn app.main:create_app --factory --no-server-header
+      --host 0.0.0.0 --port $PORT
+      --proxy-headers --forwarded-allow-ips="*"
+      --no-access-log
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL            # Supabase Session pooler string + ?sslmode=require
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS    # e.g. https://profitpal.vercel.app
+        sync: false
+      # Supabase Auth (public values, not secrets)
+      - key: AUTH_ISSUER
+        value: https://fpqtjyumcgqgzdzocozm.supabase.co/auth/v1
+      - key: AUTH_AUDIENCE
+        value: authenticated
+      - key: AUTH_JWKS_URL
+        value: https://fpqtjyumcgqgzdzocozm.supabase.co/auth/v1/.well-known/jwks.json
+      # Attachments (receipts) in a PRIVATE Supabase Storage bucket named "attachments".
+      # With both set, production uses Supabase Storage; without them only attachments are off.
+      - key: SUPABASE_URL
+        value: https://fpqtjyumcgqgzdzocozm.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY   # Supabase -> Project Settings -> API keys (secret key)
+        sync: false
+      # AI (quick entry and assistant). Any one key is enough; with none, AI is simply off.
+      - key: AI_GROQ_API_KEY
+        sync: false
+      - key: AI_OPENROUTER_API_KEY
+        sync: false
+      - key: AI_GEMINI_API_KEY
+        sync: false
+      # Where checkout sends people back. Unset = the first CORS origin + /billing.
+      - key: BILLING_RETURN_URL
+        sync: false
+      # Payments (Polar). Leave unset until you turn online payments on.
+      - key: POLAR_ACCESS_TOKEN
+        sync: false
+      - key: POLAR_WEBHOOK_SECRET
+        sync: false
+      - key: POLAR_ENVIRONMENT        # sandbox, then production when you go live
+        value: sandbox
